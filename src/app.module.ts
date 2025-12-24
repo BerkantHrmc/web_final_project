@@ -9,7 +9,6 @@ import { ProfileType } from './profil/profil-type/profil-type.entity'; // Yeni E
 import { ProfileTypeModule } from './profil/profil-type/profil-type.module'; // Yeni Modül
 import { FilmModule } from './film/film.module';
 import { Film } from './film/film.entity';
-import { Rating } from './film/rating.entity';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -22,7 +21,7 @@ import { Genre } from './genre/genre.entity';
       type: 'sqlite',
       database: 'db.sqlite',
 
-      entities: [Profile, ProfileType, Film, Rating, Genre],
+      entities: [Profile, ProfileType, Film, Genre],
       synchronize: true,
     }),
 
