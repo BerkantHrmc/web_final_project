@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CreateGenreDto } from './dto/create-genre.dto';
-import { UpdateGenreDto } from './dto/update-genre.dto';
+import { CreateGenreDto } from './create-genre.dto';
+import { UpdateGenreDto } from './update-genre.dto';
 import { Genre } from './genre.entity';
 
 @Injectable()

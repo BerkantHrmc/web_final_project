@@ -12,8 +12,8 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
-import { CreateGenreDto } from './dto/create-genre.dto';
-import { UpdateGenreDto } from './dto/update-genre.dto';
+import { CreateGenreDto } from './create-genre.dto';
+import { UpdateGenreDto } from './update-genre.dto';
 import { GenreService } from './genre.service';
 
 @Controller('genres')
