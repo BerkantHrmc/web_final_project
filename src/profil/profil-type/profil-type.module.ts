@@ -8,6 +8,6 @@ import { ProfileType } from './profil-type.entity';
   imports: [TypeOrmModule.forFeature([ProfileType])],
   controllers: [ProfileTypeController],
   providers: [ProfileTypeService],
-  exports: [ProfileTypeService], 
+  exports: [ProfileTypeService],
 })
 export class ProfileTypeModule {}
