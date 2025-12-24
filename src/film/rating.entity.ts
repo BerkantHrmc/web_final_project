@@ -44,4 +44,3 @@ export class Rating {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

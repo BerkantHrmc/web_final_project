@@ -59,7 +59,9 @@ export class FilmService {
     const film = await this.findOne(id);
     Object.assign(film, {
       ...(dto.title !== undefined ? { title: dto.title } : {}),
-      ...(dto.description !== undefined ? { description: dto.description } : {}),
+      ...(dto.description !== undefined
+        ? { description: dto.description }
+        : {}),
       ...(dto.year !== undefined ? { year: dto.year } : {}),
       ...(dto.posterUrl !== undefined ? { posterUrl: dto.posterUrl } : {}),
     });
@@ -160,4 +162,3 @@ export class FilmService {
     );
   }
 }
-

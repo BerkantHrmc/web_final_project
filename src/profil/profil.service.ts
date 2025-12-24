@@ -1,9 +1,12 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Profile } from './profil.entity';
 import { CreateProfileDto } from './dto/create-profil.dto';
-
 
 @Injectable()
 export class ProfileService {
@@ -12,13 +15,11 @@ export class ProfileService {
     private profileRepository: Repository<Profile>,
   ) {}
 
-
   findAll() {
     return this.profileRepository.find({ relations: ['profileType'] });
   }
 
   async findOne(id: number) {
-    
     const profile = await this.profileRepository.findOne({
       where: { id },
       relations: ['profileType'],
@@ -36,45 +37,56 @@ export class ProfileService {
     }
 
     // confirmPassword'u çıkar
-    const { confirmPassword, ...profileData } = createProfileDto;
-    
+    const { confirmPassword: _confirmPassword, ...profileData } =
+      createProfileDto;
+    void _confirmPassword;
+
     const newProfile = this.profileRepository.create({
       ...profileData,
       photo: photoUrl,
     });
 
     const saved = await this.profileRepository.save(newProfile);
-    
+
     // İlişkiyle birlikte geri döndür
     return this.findOne(saved.id);
   }
 
-  async update(id: number, attrs: any, photoUrl?: string) {
+  async update(id: number, attrs: Record<string, unknown>, photoUrl?: string) {
     const profile = await this.findOne(id);
 
     // Şifre kontrolü
-    if (attrs.password && attrs.confirmPassword) {
-      if (attrs.password !== attrs.confirmPassword) {
-        throw new BadRequestException('Şifreler eşleşmiyor!');
+    const password = typeof attrs.password === 'string' ? attrs.password : null;
+    const confirmPassword =
+      typeof attrs.confirmPassword === 'string' ? attrs.confirmPassword : null;
+    if (password && confirmPassword && password !== confirmPassword) {
+      throw new BadRequestException('Şifreler eşleşmiyor!');
+    }
+
+    const patch: Partial<Profile> = {};
+
+    if (typeof attrs.username === 'string') {
+      patch.username = attrs.username;
+    }
+    if (typeof attrs.email === 'string') {
+      patch.email = attrs.email;
+    }
+    if (password) {
+      patch.password = password;
+    }
+    if (photoUrl) {
+      patch.photo = photoUrl;
+    }
+    if (attrs.profileTypeId !== undefined) {
+      const n = Number(attrs.profileTypeId);
+      if (!Number.isNaN(n)) {
+        patch.profileTypeId = n;
       }
     }
 
-    // confirmPassword'u sil
-    const { confirmPassword, ...updateData } = attrs;
-
-    // Fotoğraf varsa ekle
-    if (photoUrl) {
-      updateData.photo = photoUrl;
-    }
-
-    // profileTypeId string olarak geliyorsa number'a çevir
-    if (updateData.profileTypeId) {
-      updateData.profileTypeId = Number(updateData.profileTypeId);
-    }
-
-    Object.assign(profile, updateData);
+    Object.assign(profile, patch);
     await this.profileRepository.save(profile);
-    
+
     // Güncellenmiş profili ilişkileriyle birlikte tekrar yükle
     return this.findOne(id);
   }

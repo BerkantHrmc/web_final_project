@@ -12,4 +12,3 @@ import { Rating } from './rating.entity';
   providers: [FilmService],
 })
 export class FilmModule {}
-

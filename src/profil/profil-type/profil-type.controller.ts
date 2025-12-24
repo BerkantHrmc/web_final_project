@@ -7,7 +7,6 @@ export class ProfileTypeController {
 
   @Get()
   findAll() {
-    
     return this.profileTypeService.findAll();
   }
 }

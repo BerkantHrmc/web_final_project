@@ -18,4 +18,3 @@ export class CreateFilmDto {
   @IsUrl({ require_tld: false })
   posterUrl?: string;
 }
-

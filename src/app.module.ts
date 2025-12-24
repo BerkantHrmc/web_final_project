@@ -10,28 +10,30 @@ import { ProfileTypeModule } from './profil/profil-type/profil-type.module'; // 
 import { FilmModule } from './film/film.module';
 import { Film } from './film/film.entity';
 import { Rating } from './film/rating.entity';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'sqlite',
       database: 'db.sqlite',
-      
-      entities: [Profile, ProfileType, Film, Rating],
-      synchronize: true, 
-    }),
-    
-    TypeOrmModule.forFeature([Profile]), 
 
-    ProfileTypeModule, 
+      entities: [Profile, ProfileType, Film, Rating],
+      synchronize: true,
+    }),
+
+    TypeOrmModule.forFeature([Profile]),
+
+    ProfileTypeModule,
     FilmModule,
 
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'uploads'),
-      serveRoot: '/uploads', 
+      serveRoot: '/uploads',
     }),
   ],
-  controllers: [ProfileController],
-  providers: [ProfileService],
+  controllers: [AppController, ProfileController],
+  providers: [AppService, ProfileService],
 })
 export class AppModule {}

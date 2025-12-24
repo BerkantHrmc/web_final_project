@@ -19,4 +19,3 @@ export class UpdateFilmDto {
   @IsUrl({ require_tld: false })
   posterUrl?: string;
 }
-

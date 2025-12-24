@@ -89,4 +89,3 @@ export class FilmController {
     return this.filmService.removeRating(filmId, ratingId);
   }
 }
-

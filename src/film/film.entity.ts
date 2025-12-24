@@ -22,7 +22,7 @@ export class Film {
   @Column({ type: 'int', nullable: true })
   year?: number | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'text', nullable: true })
   posterUrl?: string | null;
 
   // Denormalized stats for fast listing
@@ -41,4 +41,3 @@ export class Film {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

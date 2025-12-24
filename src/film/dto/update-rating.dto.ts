@@ -11,4 +11,3 @@ export class UpdateRatingDto {
   @IsString()
   comment?: string;
 }
-

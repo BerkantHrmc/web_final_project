@@ -9,7 +9,7 @@ export class ProfileTypeService {
     @InjectRepository(ProfileType)
     private profileTypeRepository: Repository<ProfileType>,
   ) {
-    this.seedProfileTypes();
+    void this.seedProfileTypes();
   }
 
   async seedProfileTypes() {
