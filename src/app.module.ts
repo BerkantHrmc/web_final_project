@@ -12,6 +12,9 @@ import { Film } from './film/film.entity';
 import { Rating } from './film/rating.entity';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { GenreModule } from './genre/genre.module';
+import { Genre } from './genre/genre.entity';
 
 @Module({
   imports: [
@@ -19,14 +22,16 @@ import { AppService } from './app.service';
       type: 'sqlite',
       database: 'db.sqlite',
 
-      entities: [Profile, ProfileType, Film, Rating],
+      entities: [Profile, ProfileType, Film, Rating, Genre],
       synchronize: true,
     }),
 
     TypeOrmModule.forFeature([Profile]),
 
     ProfileTypeModule,
+    AuthModule,
     FilmModule,
+    GenreModule,
 
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'uploads'),

@@ -4,8 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Profile } from '../profil/profil.entity';
+import { Genre } from '../genre/genre.entity';
 import { CreateFilmDto } from './dto/create-film.dto';
 import { CreateRatingDto } from './dto/create-rating.dto';
 import { UpdateFilmDto } from './dto/update-film.dto';
@@ -22,16 +23,21 @@ export class FilmService {
     private readonly ratingRepository: Repository<Rating>,
     @InjectRepository(Profile)
     private readonly profileRepository: Repository<Profile>,
+    @InjectRepository(Genre)
+    private readonly genreRepository: Repository<Genre>,
   ) {}
 
   findAll() {
-    return this.filmRepository.find({ order: { createdAt: 'DESC' } });
+    return this.filmRepository.find({
+      relations: ['genres'],
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async findOne(id: number, includeRatings = false) {
     const film = await this.filmRepository.findOne({
       where: { id },
-      relations: includeRatings ? ['ratings'] : [],
+      relations: includeRatings ? ['ratings', 'genres'] : ['genres'],
     });
 
     if (!film) {
@@ -52,6 +58,9 @@ export class FilmService {
       year: dto.year ?? null,
       posterUrl: dto.posterUrl ?? null,
     });
+    if (dto.genreIds && dto.genreIds.length > 0) {
+      film.genres = await this.loadGenres(dto.genreIds);
+    }
     return this.filmRepository.save(film);
   }
 
@@ -65,6 +74,9 @@ export class FilmService {
       ...(dto.year !== undefined ? { year: dto.year } : {}),
       ...(dto.posterUrl !== undefined ? { posterUrl: dto.posterUrl } : {}),
     });
+    if (dto.genreIds !== undefined) {
+      film.genres = await this.loadGenres(dto.genreIds);
+    }
     return this.filmRepository.save(film);
   }
 
@@ -82,18 +94,18 @@ export class FilmService {
     });
   }
 
-  async addRating(filmId: number, dto: CreateRatingDto) {
+  async addRating(filmId: number, profileId: number, dto: CreateRatingDto) {
     await this.findOne(filmId);
 
     const profileExists = await this.profileRepository.exist({
-      where: { id: dto.profileId },
+      where: { id: profileId },
     });
     if (!profileExists) {
       throw new BadRequestException('Kullanıcı (profileId) bulunamadı');
     }
 
     const existing = await this.ratingRepository.findOne({
-      where: { filmId, profileId: dto.profileId },
+      where: { filmId, profileId },
     });
     if (existing) {
       throw new BadRequestException('Bu kullanıcı bu filme zaten oy vermiş');
@@ -101,7 +113,7 @@ export class FilmService {
 
     const rating = this.ratingRepository.create({
       filmId,
-      profileId: dto.profileId,
+      profileId,
       value: dto.value,
       comment: dto.comment ?? null,
     });
@@ -110,11 +122,19 @@ export class FilmService {
     return saved;
   }
 
-  async updateRating(filmId: number, ratingId: number, dto: UpdateRatingDto) {
+  async updateRating(
+    filmId: number,
+    ratingId: number,
+    profileId: number,
+    isAdmin: boolean,
+    dto: UpdateRatingDto,
+  ) {
     await this.findOne(filmId);
 
     const rating = await this.ratingRepository.findOne({
-      where: { id: ratingId, filmId },
+      where: isAdmin
+        ? { id: ratingId, filmId }
+        : { id: ratingId, filmId, profileId },
     });
     if (!rating) {
       throw new NotFoundException('Oy bulunamadı');
@@ -129,11 +149,18 @@ export class FilmService {
     return saved;
   }
 
-  async removeRating(filmId: number, ratingId: number) {
+  async removeRating(
+    filmId: number,
+    ratingId: number,
+    profileId: number,
+    isAdmin: boolean,
+  ) {
     await this.findOne(filmId);
 
     const rating = await this.ratingRepository.findOne({
-      where: { id: ratingId, filmId },
+      where: isAdmin
+        ? { id: ratingId, filmId }
+        : { id: ratingId, filmId, profileId },
     });
     if (!rating) {
       throw new NotFoundException('Oy bulunamadı');
@@ -160,5 +187,19 @@ export class FilmService {
       { id: filmId },
       { ratingsCount: count, averageRating: roundedAvg },
     );
+  }
+
+  private async loadGenres(genreIds: number[]) {
+    const unique = Array.from(new Set(genreIds));
+    if (unique.length === 0) return [];
+
+    const genres = await this.genreRepository.find({
+      where: { id: In(unique) },
+      order: { name: 'ASC' },
+    });
+    if (genres.length !== unique.length) {
+      throw new BadRequestException('Geçersiz genreIds');
+    }
+    return genres;
   }
 }

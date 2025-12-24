@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { Profile } from './profil.entity';
 import { CreateProfileDto } from './dto/create-profil.dto';
 
@@ -41,8 +42,11 @@ export class ProfileService {
       createProfileDto;
     void _confirmPassword;
 
+    const passwordHash = await bcrypt.hash(profileData.password, 10);
+
     const newProfile = this.profileRepository.create({
       ...profileData,
+      password: passwordHash,
       photo: photoUrl,
     });
 
@@ -72,7 +76,7 @@ export class ProfileService {
       patch.email = attrs.email;
     }
     if (password) {
-      patch.password = password;
+      patch.password = await bcrypt.hash(password, 10);
     }
     if (photoUrl) {
       patch.photo = photoUrl;

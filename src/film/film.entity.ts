@@ -2,11 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Rating } from './rating.entity';
+import { Genre } from '../genre/genre.entity';
 
 @Entity()
 export class Film {
@@ -34,6 +37,10 @@ export class Film {
 
   @OneToMany(() => Rating, (rating) => rating.film)
   ratings: Rating[];
+
+  @ManyToMany(() => Genre, (genre) => genre.films, { cascade: false })
+  @JoinTable()
+  genres: Genre[];
 
   @CreateDateColumn()
   createdAt: Date;
